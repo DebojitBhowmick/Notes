@@ -16,6 +16,8 @@ from django.core.wsgi import get_wsgi_application
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'backend.settings')
 
+from backend.settings import get_database_url
+
 _django_app = get_wsgi_application()
 _init_lock = threading.Lock()
 _db_ready = False
@@ -38,7 +40,7 @@ def _ensure_database_ready():
     global _db_ready
     if _db_ready or not os.getenv("VERCEL"):
         return None
-    if not (os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")):
+    if not get_database_url():
         return (
             "503 Service Unavailable",
             "Database is not configured. Connect Neon Postgres in Vercel Storage and redeploy.",

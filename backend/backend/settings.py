@@ -107,11 +107,19 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-_db_url = (
-    os.getenv("DATABASE_URL")
-    or os.getenv("POSTGRES_URL")
-    or f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
-)
+def get_database_url():
+    """Return the configured database URL, including prefixed Vercel Storage vars."""
+    for key in ("DATABASE_URL", "POSTGRES_URL"):
+        val = os.getenv(key)
+        if val:
+            return val
+    for key, val in sorted(os.environ.items()):
+        if val and (key.endswith("_DATABASE_URL") or key.endswith("_POSTGRES_URL")):
+            return val
+    return ""
+
+
+_db_url = get_database_url() or f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
 DATABASES = {
     'default': dj_database_url.parse(
         _db_url,
