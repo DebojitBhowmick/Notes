@@ -3,6 +3,7 @@ import { useAuth } from "../auth.jsx";
 import { createNote, deleteNote, getNotes } from "../api";
 import Composer from "../components/Composer.jsx";
 import NoteEntry from "../components/NoteEntry.jsx";
+import Calender, { toDateKey } from "../components/Calender.jsx";
 
 export default function Notes() {
   const { username, logout } = useAuth();
@@ -10,6 +11,7 @@ export default function Notes() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [selectedDate, setSelectedDate] = useState("");
 
   useEffect(() => {
     getNotes()
@@ -29,12 +31,24 @@ export default function Notes() {
   }
 
   const visible = useMemo(() => {
+  const q = query.trim().toLowerCase();
+  return [...notes]
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .filter((n) => {
+      if (selectedDate && toDateKey(n.created_at) !== selectedDate) return false;
+      if (!q) return true;
+      return n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q);
+    });
+}, [notes, query, selectedDate]);
+
+  const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     const sorted = [...notes].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     if (!q) return sorted;
     return sorted.filter((n) => n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q));
   }, [notes, query]);
-
+<Composer onSave = {handleSave} />
+  <Calender notes = {notes} selectedDate = {selectedDate} onSelectedDate = {setSelectedDate} />
   return (
     <>
       <header className="topbar">
