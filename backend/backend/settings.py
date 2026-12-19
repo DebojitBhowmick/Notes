@@ -12,9 +12,11 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 from datetime import timedelta
+from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
 import dj_database_url
 import os
+import warnings
 
 load_dotenv()
 
@@ -26,7 +28,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    warnings.warn(
+        "DJANGO_SECRET_KEY is not set; using an ephemeral key. Set DJANGO_SECRET_KEY in production.",
+        RuntimeWarning,
+    )
+    SECRET_KEY = get_random_secret_key()
 
 DEBUG = os.getenv("DJANGO_DEBUG", "False") == "True"
 
