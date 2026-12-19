@@ -31,24 +31,16 @@ export default function Notes() {
   }
 
   const visible = useMemo(() => {
-  const q = query.trim().toLowerCase();
-  return [...notes]
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-    .filter((n) => {
-      if (selectedDate && toDateKey(n.created_at) !== selectedDate) return false;
-      if (!q) return true;
-      return n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q);
-    });
-}, [notes, query, selectedDate]);
-
-  const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const sorted = [...notes].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    if (!q) return sorted;
-    return sorted.filter((n) => n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q));
-  }, [notes, query]);
-<Composer onSave = {handleSave} />
-  <Calender notes = {notes} selectedDate = {selectedDate} onSelectedDate = {setSelectedDate} />
+    return [...notes]
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .filter((n) => {
+        if (selectedDate && toDateKey(n.created_at) !== selectedDate) return false;
+        if (!q) return true;
+        return n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q);
+      });
+  }, [notes, query, selectedDate]);
+
   return (
     <>
       <header className="topbar">
@@ -61,6 +53,7 @@ export default function Notes() {
 
       <main className="page">
         <Composer onSave={handleSave} />
+        <Calender notes={notes} selectedDate={selectedDate} onSelectDate={setSelectedDate} />
 
         <section aria-label="Your notes">
           {notes.length > 0 && (
@@ -82,7 +75,9 @@ export default function Notes() {
             <p className="muted empty">No notes yet. Write your first one above.</p>
           )}
           {!loading && notes.length > 0 && visible.length === 0 && (
-            <p className="muted empty">No notes match “{query}”.</p>
+            <p className="muted empty">
+              {query ? `No notes match “${query}”.` : "No notes for this date."}
+            </p>
           )}
 
           {visible.map((n) => (

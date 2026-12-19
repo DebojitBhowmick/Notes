@@ -204,7 +204,9 @@ input, textarea, button { font: inherit; color: inherit; }
   height: 100%;
   pointer-events: none;
   z-index: 9999;
-}/* ---------- Calendar ---------- */
+}
+
+/* ---------- Calendar ---------- */
 .calendar {
   background: var(--surface);
   border: 1px solid var(--line);
