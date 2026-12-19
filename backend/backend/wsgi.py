@@ -41,9 +41,16 @@ def _ensure_database_ready():
     if _db_ready or not os.getenv("VERCEL"):
         return None
     if not get_database_url():
+        db_keys = sorted(
+            k for k in os.environ
+            if any(tok in k.upper() for tok in ("DATABASE", "POSTGRES", "NEON", "PGHOST", "PGUSER"))
+        )
+        env_name = os.getenv("VERCEL_ENV", "unknown")
+        keys_info = ", ".join(db_keys) if db_keys else "none"
         return (
             "503 Service Unavailable",
-            "Database is not configured. Connect Neon Postgres in Vercel Storage and redeploy.",
+            f"Database is not configured in Vercel ({env_name}; detected keys: {keys_info}). "
+            "Connect Neon Postgres to this project in Vercel Storage (Production & Preview) and redeploy.",
         )
 
     with _init_lock:

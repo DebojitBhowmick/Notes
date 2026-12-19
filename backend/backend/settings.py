@@ -108,14 +108,39 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 def get_database_url():
-    """Return the configured database URL, including prefixed Vercel Storage vars."""
-    for key in ("DATABASE_URL", "POSTGRES_URL"):
+    """Return the configured Postgres URL, including prefixed/unpooled Vercel Storage vars."""
+    priority_keys = (
+        "DATABASE_URL",
+        "POSTGRES_URL",
+        "POSTGRES_URL_NON_POOLING",
+        "DATABASE_URL_UNPOOLED",
+        "NEON_DATABASE_URL",
+    )
+    for key in priority_keys:
         val = os.getenv(key)
-        if val:
+        if val and val.startswith(("postgres://", "postgresql://", "sqlite://")):
             return val
     for key, val in sorted(os.environ.items()):
-        if val and (key.endswith("_DATABASE_URL") or key.endswith("_POSTGRES_URL")):
+        if not val or not val.startswith(("postgres://", "postgresql://")):
+            continue
+        if any(
+            key.endswith(suffix)
+            for suffix in (
+                "_DATABASE_URL",
+                "_POSTGRES_URL",
+                "_POSTGRES_URL_NON_POOLING",
+                "_DATABASE_URL_UNPOOLED",
+            )
+        ):
             return val
+    pghost = os.getenv("PGHOST")
+    pguser = os.getenv("PGUSER")
+    pgpass = os.getenv("PGPASSWORD")
+    pgdb = os.getenv("PGDATABASE")
+    if pghost and pguser and pgdb:
+        from urllib.parse import quote_plus
+        auth = f"{quote_plus(pguser)}:{quote_plus(pgpass or '')}"
+        return f"postgresql://{auth}@{pghost}/{pgdb}?sslmode=require"
     return ""
 
 
