@@ -4,11 +4,16 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const monthFmt = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
 
 export function toDateKey(input) {
+  if (typeof input === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input)) return input;
   const d = input instanceof Date ? input : new Date(input);
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+export function noteDateKey(note) {
+  return note.note_date || toDateKey(note.created_at);
 }
 
 export default function Calendar({ notes, selectedDate, onSelectDate }) {
@@ -18,7 +23,7 @@ export default function Calendar({ notes, selectedDate, onSelectDate }) {
   const countsByDate = useMemo(() => {
     const map = {};
     for (const note of notes) {
-      const key = toDateKey(note.created_at);
+      const key = noteDateKey(note);
       map[key] = (map[key] || 0) + 1;
     }
     return map;

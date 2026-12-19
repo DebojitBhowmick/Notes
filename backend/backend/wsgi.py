@@ -51,9 +51,11 @@ def _ensure_database_ready():
             return None
         from django.core.management import call_command
         from django.db import connection
+        from django.db.migrations.executor import MigrationExecutor
 
-        existing_tables = set(connection.introspection.table_names())
-        if not {"auth_user", "api_note"}.issubset(existing_tables):
+        executor = MigrationExecutor(connection)
+        targets = executor.loader.graph.leaf_nodes()
+        if executor.migration_plan(targets):
             call_command("migrate", interactive=False, verbosity=0)
         _db_ready = True
     return None

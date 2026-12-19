@@ -89,5 +89,9 @@ export function register(username, password) {
 }
 
 export const getNotes = () => request("/api/notes/");
-export const createNote = (title, content) => request("/api/notes/", { method: "POST", body: { title, content } });
+export const createNote = (title, content, noteDate) =>
+  request("/api/notes/", {
+    method: "POST",
+    body: { title, content, ...(noteDate ? { note_date: noteDate } : {}) },
+  });
 export const deleteNote = (id) => request(`/api/notes/delete/${id}/`, { method: "DELETE" });

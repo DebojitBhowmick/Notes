@@ -7,7 +7,13 @@ const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2
 export default function NoteEntry({ note, onDelete }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const date = new Date(note.created_at);
+  const displayDate = note.note_date
+    ? (() => {
+        const [y, m, d] = note.note_date.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      })()
+    : new Date(note.created_at);
+  const createdTime = new Date(note.created_at);
 
   async function remove() {
     setBusy(true);
@@ -20,11 +26,11 @@ export default function NoteEntry({ note, onDelete }) {
   }
 
   return (
-    <article className="entry">
-      <time className="entry-date" dateTime={note.created_at}>
-        <strong>{dayFmt.format(date)}</strong>
-        <span>{yearFmt.format(date)}</span>
-        <span>{timeFmt.format(date)}</span>
+    <article className="entry" id={`note-${note.id}`}>
+      <time className="entry-date" dateTime={note.note_date || note.created_at}>
+        <strong>{dayFmt.format(displayDate)}</strong>
+        <span>{yearFmt.format(displayDate)}</span>
+        <span>{timeFmt.format(createdTime)}</span>
       </time>
       <div className="entry-main">
         <h2>{note.title}</h2>
