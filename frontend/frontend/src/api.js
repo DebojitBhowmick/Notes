@@ -1,5 +1,6 @@
 // All communication with the Django backend lives here.
-const BASE = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+const DEFAULT_BASE = import.meta.env.DEV ? "http://127.0.0.1:8000" : "";
+const BASE = (import.meta.env.VITE_API_URL ?? DEFAULT_BASE).replace(/\/$/, "");
 
 const ACCESS = "access_token";
 const REFRESH = "refresh_token";
