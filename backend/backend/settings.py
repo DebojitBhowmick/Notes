@@ -107,11 +107,16 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+_db_url = (
+    os.getenv("DATABASE_URL")
+    or os.getenv("POSTGRES_URL")
+    or f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
+)
 DATABASES = {
-    'default': dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+    'default': dj_database_url.parse(
+        _db_url,
         conn_max_age=600,
-        ssl_require=not DEBUG,
+        ssl_require=not DEBUG and _db_url.startswith(("postgres://", "postgresql://")),
     )
 }
 
