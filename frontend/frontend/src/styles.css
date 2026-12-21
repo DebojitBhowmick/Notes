@@ -13,8 +13,20 @@
   --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+:root[data-theme="dark"] {
+  --paper: #12181e;
+  --surface: #1a222a;
+  --ink: #e7ecf0;
+  --slate: #9aa8b5;
+  --line: #2c3742;
+  --accent: #4cc2ad;
+  --accent-ink: #0a1714;
+  --danger: #ff8a80;
+  --focus: #8ab4ff;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #12181e;
     --surface: #1a222a;
     --ink: #e7ecf0;
@@ -63,7 +75,8 @@ input, textarea, button { font: inherit; color: inherit; }
 .btn.ghost { color: var(--slate); border-color: var(--line); }
 .btn.ghost:hover:not(:disabled) { color: var(--ink); border-color: var(--slate); }
 .btn.danger { background: var(--danger); color: #fff; }
-@media (prefers-color-scheme: dark) { .btn.danger { color: #1a0a08; } }
+:root[data-theme="dark"] .btn.danger { color: #1a0a08; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.danger { color: #1a0a08; } }
 
 .error { color: var(--danger); font-family: var(--ui); font-size: 0.9rem; margin: 0; }
 .muted { color: var(--slate); font-family: var(--ui); }
@@ -351,3 +364,84 @@ input, textarea, button { font: inherit; color: inherit; }
   .workspace { flex-direction: column; }
   .sidebar { width: 100%; position: static; max-height: 14rem; }
 }
+
+/* ---------- Tags, Editing, Filters, Checklists & Toggles ---------- */
+.icon-btn { padding: 0.4rem 0.65rem; font-size: 0.9rem; }
+.icon-btn.active-chip { border-color: var(--accent); color: var(--accent); }
+
+.composer-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.composer-tag {
+  font-family: var(--ui);
+  font-size: 0.85rem;
+  padding: 0.35rem 0.6rem;
+  width: 9.5rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+.chip {
+  font-family: var(--ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--slate);
+  cursor: pointer;
+}
+.chip:hover { color: var(--ink); border-color: var(--slate); }
+.chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.entry.pinned { border-top-color: var(--accent); }
+.entry-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.entry-badges { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.badge {
+  font-family: var(--ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--slate);
+}
+.badge.pinned { border-color: var(--accent); color: var(--accent); }
+
+.entry-body { margin-top: 0.6rem; display: grid; gap: 0.25rem; max-width: 62ch; }
+.entry-line { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.checklist-item input { margin-top: 0.35rem; accent-color: var(--accent); cursor: pointer; }
+.checklist-item.checked span { text-decoration: line-through; color: var(--slate); }
+
+.entry-edit { display: grid; gap: 0.65rem; }
+.entry-edit-title, .entry-edit-body {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.55rem 0.75rem;
+}
+.entry-edit-title { font-family: var(--head); font-size: 1.25rem; font-weight: 700; }
+.entry-edit-body { resize: vertical; min-height: 5rem; }
+
+.sidebar-footer { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.sidebar-export { width: 100%; font-size: 0.8rem; padding: 0.4rem 0.6rem; }

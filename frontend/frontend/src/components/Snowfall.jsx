@@ -14,13 +14,22 @@ function createFlake(width, height, randomY = false) {
   };
 }
 
+function resolveDark(themeQuery) {
+  const explicit = document.documentElement.dataset.theme;
+  if (explicit === "dark") return true;
+  if (explicit === "light") return false;
+  return themeQuery.matches;
+}
+
 /**
  * Full-viewport non-interactive canvas overlay rendering gentle drifting snow.
  */
-export default function Snowfall() {
+export default function Snowfall({ enabled = true }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
+    if (!enabled) return undefined;
+
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motionQuery.matches) return undefined;
 
@@ -31,7 +40,7 @@ export default function Snowfall() {
     if (!ctx) return undefined;
 
     const themeQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    let isDark = themeQuery.matches;
+    let isDark = resolveDark(themeQuery);
     let width = window.innerWidth;
     let height = window.innerHeight;
     let flakes = [];
@@ -56,8 +65,8 @@ export default function Snowfall() {
       }
     }
 
-    function onThemeChange(e) {
-      isDark = e.matches;
+    function syncTheme() {
+      isDark = resolveDark(themeQuery);
     }
 
     function tick(now) {
@@ -83,7 +92,6 @@ export default function Snowfall() {
         ctx.beginPath();
         ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
         if (!isDark) {
-          // Faint cool rim makes white flakes readable against light paper/surface tones.
           ctx.strokeStyle = `rgba(110, 130, 150, ${(flake.opacity * 0.25).toFixed(2)})`;
           ctx.lineWidth = 0.75;
           ctx.stroke();
@@ -96,16 +104,21 @@ export default function Snowfall() {
     }
 
     resize();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     window.addEventListener("resize", resize);
-    themeQuery.addEventListener("change", onThemeChange);
+    themeQuery.addEventListener("change", syncTheme);
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener("resize", resize);
-      themeQuery.removeEventListener("change", onThemeChange);
+      themeQuery.removeEventListener("change", syncTheme);
     };
-  }, []);
+  }, [enabled]);
+
+  if (!enabled) return null;
 
   return <canvas ref={canvasRef} className="snowfall-canvas" aria-hidden="true" />;
 }

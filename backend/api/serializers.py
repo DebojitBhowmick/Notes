@@ -9,13 +9,11 @@ class UserSerializer(serializers.ModelSerializer):
         extra_kwargs = {"password": {"write_only": True}}
 
     def create(self, validated_data):
-        print(validated_data)
-        user = User.objects.create_user(**validated_data)
-        return user
+        return User.objects.create_user(**validated_data)
 
 
 class NoteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Note
-        fields = ["id", "title", "content", "note_date", "created_at", "author"]
+        fields = ["id", "title", "content", "note_date", "tag", "pinned", "created_at", "author"]
         extra_kwargs = {"author": {"read_only": True}}

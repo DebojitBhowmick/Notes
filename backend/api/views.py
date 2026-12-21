@@ -1,35 +1,33 @@
-from django.shortcuts import render
 from django.contrib.auth.models import User
 from rest_framework import generics
-from .serializers import UserSerializer, NoteSerializer
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from .models import Note
+from .serializers import NoteSerializer, UserSerializer
 
-# Create your views here.
-class NoteListCreate(generics.ListCreateAPIView):
+
+class OwnedNoteMixin:
+    """Restrict note queries to the authenticated author."""
+
     serializer_class = NoteSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        user = self.request.user
-        return Note.objects.filter(author=user)
+        return Note.objects.filter(author=self.request.user)
 
+
+class NoteListCreate(OwnedNoteMixin, generics.ListCreateAPIView):
     def perform_create(self, serializer):
-        if serializer.is_valid():
-            serializer.save(author=self.request.user)
-        else:
-            print(serializer.errors)
+        serializer.save(author=self.request.user)
 
 
-class NoteDelete(generics.DestroyAPIView):
-    serializer_class = NoteSerializer
-    permission_classes = [IsAuthenticated]
+class NoteDetail(OwnedNoteMixin, generics.RetrieveUpdateDestroyAPIView):
+    pass
 
-    def get_queryset(self):
-        user = self.request.user
-        return Note.objects.filter(author=user)
 
-    
+class NoteDelete(OwnedNoteMixin, generics.DestroyAPIView):
+    pass
+
+
 class CreateUserView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
